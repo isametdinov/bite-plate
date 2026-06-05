@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ bill.order_id }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('kitchen') }}">← Back to kitchen</a></p>
+<h1 class="page-title">Bill · {{ bill.order_id }}</h1>
+<p class="page-sub">Table {{ bill.table_number }} · pricing: {{ bill.strategy_name }}</p>
+
+<div class="grid-2">
+    <div class="card section">
+        <h2>Itemised</h2>
+        <table class="data">
+            <tr><th>Item</th><th class="right">Qty</th><th class="right">Line total</th></tr>
+            {% for line in bill.lines %}
+            <tr>
+                <td>{{ line.description }}</td>
+                <td class="right">{{ line.quantity }}</td>
+                <td class="right">${{ '%.2f'|format(line.line_total) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="totals">
+            <div class="row"><span class="muted">Gross subtotal</span><span>${{ '%.2f'|format(bill.gross_subtotal) }}</span></div>
+            {% if bill.discount > 0 %}
+            <div class="row"><span class="muted">Discount ({{ bill.strategy_name }})</span><span>−${{ '%.2f'|format(bill.discount) }}</span></div>
+            {% endif %}
+            <div class="row"><span class="muted">Net subtotal</span><span>${{ '%.2f'|format(bill.discounted_subtotal) }}</span></div>
+            <div class="row"><span class="muted">Tax (12%)</span><span>${{ '%.2f'|format(bill.tax) }}</span></div>
+            {% if bill.tip > 0 %}
+            <div class="row"><span class="muted">Tip</span><span>${{ '%.2f'|format(bill.tip) }}</span></div>
+            {% endif %}
+            <div class="row grand"><span>TOTAL</span><span>${{ '%.2f'|format(bill.total) }}</span></div>
+            {% if per_guest %}
+            <div class="row"><span class="muted">Split {{ split }} ways</span><span>${{ '%.2f'|format(per_guest) }} each</span></div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card section">
+        <h2>Tip &amp; Split</h2>
+        <form method="post" action="{{ url_for('bill', order_id=bill.order_id) }}">
+            <p>
+                <label class="muted">Add tip ($)</label><br>
+                <input type="number" name="tip" step="0.50" min="0" value="{{ '%.2f'|format(bill.tip) }}">
+            </p>
+            <p>
+                <label class="muted">Split between guests</label><br>
+                <input type="number" name="split" min="1" max="20" value="{{ split }}">
+            </p>
+            <button class="btn btn-primary">Recalculate</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

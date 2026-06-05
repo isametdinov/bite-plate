@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Order - Table {{ table.number }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">← Back to floor</a></p>
+<h1 class="page-title">New Order · Table {{ table.number }}</h1>
+<p class="page-sub">Order <b>{{ order.id }}</b> · waiter {{ waiter.name }} · status {{ order.status.value }}</p>
+
+<div class="grid-2">
+    <div class="card section">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+            {% for mid, item in menu.items() %}
+            <div class="menu-item">
+                <span class="name">{{ item.name }}</span>
+                <span class="cat">{{ item.category.value }}{% if item.allergens %} · ⚠ {{ item.allergens|join(', ') }}{% endif %}</span>
+                <span class="price">${{ '%.2f'|format(item.price) }}</span>
+                <form method="post" action="{{ url_for('add_item', order_id=order.id) }}">
+                    <input type="hidden" name="menu_id" value="{{ mid }}">
+                    <input type="number" name="quantity" value="1" min="1" max="20">
+                    <button class="btn btn-primary btn-sm">Add</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card section">
+        <h2>Current Order</h2>
+        {% if order.items %}
+        <table class="data">
+            <tr><th>Item</th><th class="right">Qty</th><th class="right">Subtotal</th><th></th></tr>
+            {% for line in order.items %}
+            <tr>
+                <td>{{ line.menu_item.name }}</td>
+                <td class="right">{{ line.quantity }}</td>
+                <td class="right">${{ '%.2f'|format(line.subtotal) }}</td>
+                <td class="right">
+                    <form method="post" action="{{ url_for('remove_item', order_id=order.id) }}">
+                        <input type="hidden" name="index" value="{{ loop.index0 }}">
+                        <button class="btn btn-danger btn-sm">✕</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="totals">
+            <div class="row"><span class="muted">Subtotal</span><span>${{ '%.2f'|format(order.subtotal) }}</span></div>
+            <div class="row"><span class="muted">{{ current_strategy|capitalize }} price</span><span class="grand">${{ '%.2f'|format(preview_total) }}</span></div>
+        </div>
+
+        <form method="post" action="{{ url_for('confirm_order', order_id=order.id) }}" style="margin-top:16px">
+            <button class="btn btn-primary btn-block">Confirm &amp; send to kitchen</button>
+        </form>
+        {% else %}
+        <p class="muted">No items yet. Add dishes from the menu.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

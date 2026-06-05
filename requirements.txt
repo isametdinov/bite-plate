@@ -1,0 +1,7 @@
+# BitePlate - Smart Restaurant Management System
+# Python 3.11+ (developed on 3.14)
+#
+# The domain core and SQLite persistence use only the Python standard
+# library. Flask is the only third-party dependency, used for the web UI.
+
+Flask>=3.0,<4.0

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Kitchen - BitePlate POS{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">← Back to floor</a></p>
+
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px">
+    <div>
+        <h1 class="page-title">Kitchen Queue</h1>
+        <p class="page-sub">Tickets the kitchen is working through (Command pattern).</p>
+    </div>
+    <form method="post" action="{{ url_for('kitchen_undo') }}">
+        <button class="btn {{ 'btn-primary' if kitchen.can_undo else 'btn-ghost' }}" {{ 'disabled' if not kitchen.can_undo }}>
+            ↶ Undo last action{% if kitchen.last_action %} · {{ kitchen.last_action }}{% endif %}
+        </button>
+    </form>
+</div>
+
+{% if kitchen.board %}
+<div class="board">
+    {% for o in kitchen.board %}
+    <div class="ticket">
+        <h3>{{ o.id }}</h3>
+        <div class="meta">Table {{ o.table_number }} · {{ o.status.value }}</div>
+        <ul>
+            {% for line in o.items %}
+            <li>{{ line.quantity }} × {{ line.menu_item.name }}
+                <span class="muted">[{{ line.menu_item.station.value }}]</span></li>
+            {% endfor %}
+        </ul>
+        <div style="margin-top:12px; display:flex; gap:8px">
+            <a class="btn btn-sm" href="{{ url_for('bill', order_id=o.id) }}">Bill</a>
+            <form method="post" action="{{ url_for('cancel_order', order_id=o.id) }}">
+                <button class="btn btn-danger btn-sm">Cancel</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="empty">🍳 The kitchen queue is empty.</p></div>
+{% endif %}
+{% endblock %}

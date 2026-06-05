@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Order History - BitePlate POS{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">← Back to floor</a></p>
+<h1 class="page-title">Order History &amp; Analytics</h1>
+<p class="page-sub">Persistent audit log (Singleton) · traversed with the Iterator pattern.</p>
+
+<div class="kpi" style="margin-bottom:22px">
+    <div class="box"><div class="n">{{ records|length }}</div><div class="l">orders logged</div></div>
+    <div class="box"><div class="n">${{ '%.2f'|format(revenue) }}</div><div class="l">total revenue</div></div>
+    <div class="box"><div class="n">{{ most_frequent or '—' }}</div><div class="l">most ordered item</div></div>
+</div>
+
+<div class="card">
+    <h2>Audit Log</h2>
+    {% if records %}
+    <table class="data">
+        <tr><th>Order</th><th>Table</th><th>Staff</th><th>Items</th><th class="right">Total</th><th>Time</th></tr>
+        {% for r in records %}
+        <tr>
+            <td>{{ r.order_id }}</td>
+            <td>{{ r.table_number }}</td>
+            <td>{{ r.staff_id }}</td>
+            <td class="muted">{{ r.items|join(', ') }}</td>
+            <td class="right">${{ '%.2f'|format(r.total) }}</td>
+            <td class="muted">{{ r.timestamp.strftime('%H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No orders logged yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

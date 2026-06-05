@@ -1,0 +1,231 @@
+/* ===== BitePlate POS - "BitePlate Pro" theme ============================
+   Dark navy shell (Square-style) + warm orange accent (Toast-style).
+   Red is reserved strictly for cancel / destructive actions.
+======================================================================== */
+
+:root {
+    --bg:        #0F1620;
+    --surface:   #1B2735;
+    --surface-2: #22344a;
+    --border:    #2c3e54;
+    --accent:    #FF7A1A;
+    --accent-dk: #e36810;
+    --text:      #F5F7FA;
+    --muted:     #93a3b8;
+    --danger:    #E23A3A;
+
+    /* table / order status colours */
+    --free:     #3FB950;
+    --reserved: #E3B341;
+    --occupied: #4C8DFF;
+    --bill:     #FF7A1A;
+    --cleared:  #6E7B8A;
+
+    --radius: 12px;
+    --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- top bar ---------------------------------------------------------- */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 24px;
+    background: linear-gradient(180deg, #16212f, #111a25);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 700; }
+.brand .logo { font-size: 1.6rem; }
+.brand b { color: var(--accent); }
+
+.topbar nav { display: flex; gap: 6px; }
+.topbar nav a {
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+.topbar nav a:hover { background: var(--surface); text-decoration: none; }
+.topbar nav a.active { background: var(--accent); color: #1a1206; }
+
+.context-bar {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    padding: 10px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+.context-bar label { color: var(--muted); font-size: 0.85rem; margin-right: 4px; }
+.context-bar form { display: flex; align-items: center; gap: 8px; }
+
+/* ---- layout ----------------------------------------------------------- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px; }
+.page-title { margin: 0 0 4px; font-size: 1.5rem; }
+.page-sub { color: var(--muted); margin: 0 0 22px; }
+
+.grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; }
+@media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+}
+.card h2 { margin: 0 0 14px; font-size: 1.1rem; }
+.card.section { margin-bottom: 22px; }
+
+/* ---- table map -------------------------------------------------------- */
+.table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+}
+.table-card {
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--cleared);
+    position: relative;
+}
+.table-card .tnum { font-size: 1.25rem; font-weight: 700; }
+.table-card .seats { color: var(--muted); font-size: 0.85rem; }
+.table-card .status {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    color: #0b121b;
+}
+.table-card .actions { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+.st-FREE       { border-left-color: var(--free); }
+.st-RESERVED   { border-left-color: var(--reserved); }
+.st-OCCUPIED   { border-left-color: var(--occupied); }
+.st-AWAITING_BILL { border-left-color: var(--bill); }
+.st-CLEARED    { border-left-color: var(--cleared); }
+
+.badge-FREE       { background: var(--free); }
+.badge-RESERVED   { background: var(--reserved); }
+.badge-OCCUPIED   { background: var(--occupied); color: #fff; }
+.badge-AWAITING_BILL { background: var(--bill); }
+.badge-CLEARED    { background: var(--cleared); }
+
+/* ---- buttons ---------------------------------------------------------- */
+.btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface-2);
+    color: var(--text);
+    transition: filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.15); text-decoration: none; }
+.btn-primary { background: var(--accent); color: #1a1206; }
+.btn-danger  { background: var(--danger); color: #fff; }
+.btn-ghost   { background: transparent; border: 1px solid var(--border); }
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+.btn-block { display: block; width: 100%; text-align: center; }
+
+select, input[type="text"], input[type="number"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+}
+
+/* ---- tables (data) ---------------------------------------------------- */
+table.data { width: 100%; border-collapse: collapse; }
+table.data th, table.data td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+}
+table.data th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
+table.data tr:last-child td { border-bottom: none; }
+.right { text-align: right; }
+.muted { color: var(--muted); }
+
+/* ---- menu / order screen --------------------------------------------- */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+}
+.menu-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.menu-item .name { font-weight: 600; }
+.menu-item .cat { font-size: 0.75rem; color: var(--muted); }
+.menu-item .price { color: var(--accent); font-weight: 700; }
+.menu-item form { margin-top: auto; display: flex; gap: 6px; }
+.menu-item input[type="number"] { width: 58px; }
+
+.totals { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.totals .row { display: flex; justify-content: space-between; padding: 3px 0; }
+.totals .grand { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+
+/* ---- kitchen board ---------------------------------------------------- */
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.ticket {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--occupied);
+    border-radius: 10px;
+    padding: 14px;
+}
+.ticket h3 { margin: 0 0 4px; }
+.ticket .meta { color: var(--muted); font-size: 0.82rem; margin-bottom: 8px; }
+.ticket ul { margin: 0; padding-left: 18px; }
+.empty { color: var(--muted); padding: 30px; text-align: center; }
+
+/* ---- flash messages --------------------------------------------------- */
+.flashes { list-style: none; padding: 0; margin: 0 0 18px; }
+.flashes li {
+    padding: 11px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+.flash-success { background: rgba(63, 185, 80, 0.15); border: 1px solid var(--free); color: #b9f0c2; }
+.flash-error   { background: rgba(226, 58, 58, 0.15); border: 1px solid var(--danger); color: #f3b6b6; }
+
+.pill { display:inline-block; padding:2px 9px; border-radius:20px; font-size:0.75rem; font-weight:700; background:var(--surface-2); border:1px solid var(--border); }
+.kpi { display:flex; gap:18px; flex-wrap:wrap; }
+.kpi .box { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px 18px; flex:1; min-width:140px; }
+.kpi .box .n { font-size:1.6rem; font-weight:700; color:var(--accent); }
+.kpi .box .l { color:var(--muted); font-size:0.82rem; }

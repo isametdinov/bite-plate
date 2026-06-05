@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Floor - BitePlate POS{% endblock %}
+
+{% block content %}
+<div class="context-bar">
+    <form method="post" action="{{ url_for('settings') }}">
+        <label>Waiter on duty:</label>
+        <select name="waiter_id" onchange="this.form.submit()">
+            {% for member in staff %}
+                {% if member.role == 'Waiter' or member.role == 'Manager' %}
+                    <option value="{{ member.staff_id }}" {{ 'selected' if member.staff_id == waiter.staff_id }}>
+                        {{ member.name }} ({{ member.role }})
+                    </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </form>
+    <form method="post" action="{{ url_for('settings') }}">
+        <label>Pricing:</label>
+        <select name="strategy" onchange="this.form.submit()">
+            {% for key in strategies %}
+                <option value="{{ key }}" {{ 'selected' if key == current_strategy }}>{{ key|capitalize }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<h1 class="page-title">Restaurant Floor</h1>
+<p class="page-sub">Tap a free table to seat guests, or open an order for an occupied one.</p>
+
+<div class="grid-2">
+    <div class="card section">
+        <h2>Table Map</h2>
+        <div class="table-grid">
+            {% for table in tables %}
+            <div class="table-card st-{{ table.status.name }}">
+                <div class="tnum">Table {{ table.number }}</div>
+                <div class="seats">{{ table.seats }} seats</div>
+                <span class="status badge-{{ table.status.name }}">{{ table.status.value }}</span>
+                <div class="actions">
+                    {% if table.status.name == 'FREE' %}
+                        <form method="post" action="{{ url_for('seat_table', number=table.number) }}">
+                            <button class="btn btn-primary btn-sm">Seat</button>
+                        </form>
+                        <form method="post" action="{{ url_for('reserve_table', number=table.number) }}">
+                            <button class="btn btn-ghost btn-sm">Reserve</button>
+                        </form>
+                    {% elif table.status.name == 'RESERVED' %}
+                        <form method="post" action="{{ url_for('seat_table', number=table.number) }}">
+                            <button class="btn btn-primary btn-sm">Seat</button>
+                        </form>
+                    {% elif table.status.name == 'OCCUPIED' %}
+                        <a class="btn btn-primary btn-sm" href="{{ url_for('order_screen', number=table.number) }}">Order</a>
+                        <form method="post" action="{{ url_for('clear_table', number=table.number) }}">
+                            <button class="btn btn-ghost btn-sm">Clear</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{{ url_for('clear_table', number=table.number) }}">
+                            <button class="btn btn-ghost btn-sm">Free up</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div>
+        <div class="card section">
+            <h2>Kitchen Board</h2>
+            {% if kitchen.board %}
+                <table class="data">
+                    <tr><th>Order</th><th>Table</th><th>Status</th></tr>
+                    {% for o in kitchen.board %}
+                    <tr><td>{{ o.id }}</td><td>{{ o.table_number }}</td><td>{{ o.status.value }}</td></tr>
+                    {% endfor %}
+                </table>
+                <p style="margin-top:12px"><a class="btn btn-sm" href="{{ url_for('kitchen') }}">Open kitchen →</a></p>
+            {% else %}
+                <p class="muted">No active tickets in the kitchen.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Today at a glance</h2>
+            <div class="kpi">
+                <div class="box"><div class="n">{{ history|length }}</div><div class="l">orders logged</div></div>
+                <div class="box"><div class="n">${{ '%.2f'|format(history.total_revenue()) }}</div><div class="l">revenue</div></div>
+            </div>
+            {% if history.most_frequent_item() %}
+                <p style="margin-top:12px" class="muted">Top seller: <span class="pill">{{ history.most_frequent_item() }}</span></p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
